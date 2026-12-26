@@ -62,9 +62,10 @@ if STATIC_DIR.exists():
     @app.get("/{full_path:path}")
     async def serve_spa(full_path: str):
         """Serve static files or fallback to index.html for SPA routing."""
-        file_path = STATIC_DIR / full_path
+        file_path = (STATIC_DIR / full_path).resolve()
 
-        if full_path and file_path.exists() and file_path.is_file():
+        # Only serve files that are inside the frontend folder
+        if file_path.is_relative_to(STATIC_DIR.resolve()) and file_path.is_file():
             return FileResponse(file_path)
 
         index_path = STATIC_DIR / "index.html"
